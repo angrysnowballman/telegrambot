@@ -59,7 +59,7 @@ public class StartCommand implements Command {
             long chatId = update.getMessage().getChatId();
             String userName = update.getMessage().getFrom().getUserName();
 
-            String profileText = "тест описание";
+            String profileText = "Начать чат с ботом";
 
             SendMessage message = SendMessage
                     .builder()
@@ -76,6 +76,5 @@ public class StartCommand implements Command {
     public String getCommand() {
         return CommandName.START.getName();
     }
-
 
 }

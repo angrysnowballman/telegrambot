@@ -25,7 +25,6 @@ public class LocalizationService {
 
 
     public String getLocalizedMessage(Locale locale, String key, Object... arg){
-
         return messageSource.getMessage(key, arg, locale);
     }
 }
