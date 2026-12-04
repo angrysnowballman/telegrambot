@@ -1,6 +1,6 @@
 package com.betbot.services;
 
-import com.betbot.model.enums.TypeOfBet;
+import com.betbot.model.enums.Category;
 import com.betbot.telegramm.bot.config.AdminProperties;
 import com.betbot.telegramm.bot.util.language.LocalizationService;
 import org.springframework.stereotype.Service;
@@ -34,7 +34,7 @@ public class KeyboardService {
 
         // ===== Строка 3: Ставки (главные действия) =====
         keyboard.add(new InlineKeyboardRow(
-                createInlineButton(chatId, "button.makebet", "menu.makebet")
+                createInlineButton(chatId, "button.makebet", "menu.bet.create")
         ));
 
 
@@ -102,7 +102,7 @@ public class KeyboardService {
 
     public InlineKeyboardMarkup categoryMenu(Long chatId) {
         List<InlineKeyboardRow> keyboard = new ArrayList<>();
-        TypeOfBet[] values = TypeOfBet.values();
+        Category[] values = Category.values();
 
         for (int i = 0; i < values.length; i += 2) {
             List<InlineKeyboardButton> row = new ArrayList<>();

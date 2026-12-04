@@ -1,6 +1,6 @@
 package com.betbot.model.enums;
 
-public enum ContentOfBet {
+public enum Prediction {
     WAIT("Ожидаем результат"),
     // Основные исходы (1X2)
     HOME_WIN("Победа хозяев"),
@@ -25,7 +25,7 @@ public enum ContentOfBet {
 
     private final String description;
 
-    ContentOfBet(String description) {
+    Prediction(String description) {
         this.description = description;
     }
 

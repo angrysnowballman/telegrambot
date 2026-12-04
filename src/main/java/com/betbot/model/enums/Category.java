@@ -1,6 +1,6 @@
 package com.betbot.model.enums;
 
-public enum TypeOfBet {
+public enum Category {
     FOOTBALL("Футбол",  "category.button.football"),
     BASKETBALL("Баскетбол", "category.button.basketball"),
     TENNIS("Теннис", "category.button.tennis"),
@@ -12,7 +12,7 @@ public enum TypeOfBet {
     private final String description;
     private final String textKey;
 
-    TypeOfBet(String description, String textKey) {
+    Category(String description, String textKey) {
         this.description = description;
         this.textKey = textKey;
     }

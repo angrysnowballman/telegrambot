@@ -1,11 +1,9 @@
 package com.betbot.services;
 
-import com.betbot.model.Bet;
-import com.betbot.model.Contest;
-import com.betbot.model.enums.StatusBet;
-import com.betbot.model.enums.TypeOfBet;
-import com.betbot.model.repository.BetRepository;
-import com.betbot.model.repository.ContestRepository;
+import com.betbot.model.Event;
+import com.betbot.model.enums.Status;
+import com.betbot.model.enums.Category;
+import com.betbot.model.repository.EventRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,41 +13,41 @@ import java.util.UUID;
 
 @Service
 public class BetService {
-    private final BetRepository betRepository;
+    private final EventRepository eventRepository;
     private final UserSessionService userSessionService;
 
-    public BetService(BetRepository betRepository, UserSessionService userSessionService) {
-        this.betRepository = betRepository;
+    public BetService(EventRepository eventRepository, UserSessionService userSessionService) {
+        this.eventRepository = eventRepository;
         this.userSessionService = userSessionService;
     }
 
     @Transactional
-    public Bet create(TypeOfBet typeOfBet, double coefficient, LocalDateTime croneClose) {
-        Bet bet = Bet.builder()
-                .type(typeOfBet)
+    public Event create(Category category, double coefficient, LocalDateTime croneClose) {
+        Event event = Event.builder()
+                .category(category)
                 .coefficient(coefficient)
                 .croneClose(croneClose)
                 .build();
-        return this.betRepository.save(bet);
+        return this.eventRepository.save(event);
     }
 
     @Transactional
-    public Bet get(UUID id) {
-        return betRepository.getReferenceById(id);
+    public Event get(UUID id) {
+        return eventRepository.getReferenceById(id);
     }
 
     @Transactional
-    public void changeStatus(UUID id, StatusBet statusBet) {
-        Bet bet = this.get(id);
-        if (bet == null || bet.getStatus().equals(StatusBet.PENDING)) return;
+    public void changeStatus(UUID id, Status status) {
+        Event event = this.get(id);
+        if (event == null || event.getStatus().equals(Status.PENDING)) return;
 
-        bet.setStatus(statusBet);
-        this.betRepository.save(bet);
+        event.setStatus(status);
+        this.eventRepository.save(event);
     }
 
-    public List<Bet> getListByStatus(StatusBet status) {
-        List<Bet> bets = this.betRepository.findAll();
-        return bets.stream().filter(bet -> bet.getStatus() == status).toList();
+    public List<Event> getListByStatus(Status status) {
+        List<Event> events = this.eventRepository.findAll();
+        return events.stream().filter(event -> event.getStatus() == status).toList();
     }
 
 //    public int getBalnce(Long chatId){

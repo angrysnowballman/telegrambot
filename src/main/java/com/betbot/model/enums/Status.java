@@ -1,6 +1,6 @@
 package com.betbot.model.enums;
 
-public enum StatusBet {
+public enum Status {
     ACTIVE,
     CANCELED,
     FINISHED,
