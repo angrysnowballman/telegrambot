@@ -3,6 +3,7 @@ package com.betbot.services;
 import com.betbot.model.enums.Category;
 import com.betbot.telegramm.bot.config.AdminProperties;
 import com.betbot.telegramm.bot.util.language.LocalizationService;
+import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Service;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardButton;
@@ -27,37 +28,34 @@ public class KeyboardService {
     public InlineKeyboardMarkup mainMenu(Long chatId) {
         List<InlineKeyboardRow> keyboard = new ArrayList<>();
 
-        // ===== Строка 1: Профиль + Баланс (главное) =====
+        // Строка 1: Профиль
         keyboard.add(new InlineKeyboardRow(
                 createInlineButton(chatId, "button.profile", "menu.profile")
         ));
 
-        // ===== Строка 3: Ставки (главные действия) =====
+        // Строка 2: Сделать ставку (отправляет menu.bet.create)
         keyboard.add(new InlineKeyboardRow(
                 createInlineButton(chatId, "button.makebet", "menu.bet.create")
         ));
 
-
-        // ===== Строка 2: Пополнение баланса (отдельно, на всю ширину) =====
-
+        // Строка 3: Пополнить баланс
         keyboard.add(new InlineKeyboardRow(
                 createInlineButton(chatId, "button.deposit", "menu.deposit")
         ));
 
+        // Строка 4: Баланс
         keyboard.add(new InlineKeyboardRow(
                 createInlineButtonArgs(chatId, "button.balance", "menu.balance",
                         userSessionService.getBalance(chatId))
         ));
 
-
-        // ===== Строка 6: Настройки (язык, поддержка) =====
+        // Строка 5: Язык + Поддержка
         keyboard.add(new InlineKeyboardRow(
                 createInlineButton(chatId, "button.language", "menu.language"),
-                createInlineButton(chatId, "button.support", "menu.support"),
-                createInlineButton(chatId, "button.profile", "menu.profile")
+                createInlineButton(chatId, "button.support", "menu.support")
         ));
 
-        // ===== Админ-панель (только для админов) =====
+        // Админ-панель
         if (admins.getAdmins().contains(chatId)) {
             keyboard.add(new InlineKeyboardRow(
                     createInlineButton(chatId, "button.admin", "menu.admin")
@@ -75,13 +73,23 @@ public class KeyboardService {
         return button;
     }
 
-    private InlineKeyboardButton createInlineButton(Long chatId, String text, String callbackData) {
+    public InlineKeyboardButton createInlineButton(Long chatId, String text, String callbackData) {
         InlineKeyboardButton button = new InlineKeyboardButton(
                 localizationService.getLocalizedMessage(chatId, text)
         );
         button.setCallbackData(callbackData);
         return button;
     }
+
+
+    public InlineKeyboardButton createInlineButtonNotLocalazed(Long chatId, String text, String callbackData) {
+        InlineKeyboardButton button = new InlineKeyboardButton(
+                text
+        );
+        button.setCallbackData(callbackData);
+        return button;
+    }
+
 
 
     public InlineKeyboardMarkup languageMenu(Long chatId) {
@@ -146,7 +154,7 @@ public class KeyboardService {
     }
 
 
-    private InlineKeyboardButton createLanguageButton(Long chatId, String textKey, String callbackData, boolean isSelected) {
+    private @NonNull InlineKeyboardButton createLanguageButton(Long chatId, String textKey, String callbackData, boolean isSelected) {
         String buttonText = localizationService.getLocalizedMessage(chatId, textKey);
         String current = localizationService.getLocalizedMessage(chatId, "language.current");
 

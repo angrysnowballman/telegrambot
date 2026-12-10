@@ -18,7 +18,7 @@ import java.util.UUID;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "bets")
+
 public class Event {
 
     @Id
@@ -33,6 +33,8 @@ public class Event {
 
     @Column(nullable = false)
     private int amount;
+
+    private String title;
 
     private double coefficient;
 

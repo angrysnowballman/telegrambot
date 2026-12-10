@@ -1,4 +1,4 @@
-package com.betbot.telegramm.bot.commands.impl.callback.menu.language;
+package com.betbot.telegramm.bot.commands.impl.callback.menu.profile;
 
 import com.betbot.events.MessageEvent;
 import com.betbot.model.Bet;
@@ -13,23 +13,22 @@ import org.telegram.telegrambots.meta.api.objects.Update;
 import java.util.List;
 
 @Component
-public class CreateBetCallback implements Command {
-    private final BetSessionService betSessionService;
-    private final UserSessionService userSessionService;
+public class ProfileCallBack implements Command {
     private final ApplicationEventPublisher eventPublisher;
+    private final UserSessionService userSessionService;
+    private final BetSessionService betSessionService;
 
-    public CreateBetCallback(BetSessionService betSessionService, UserSessionService userSessionService, ApplicationEventPublisher applicationEventPublisher) {
+
+    public ProfileCallBack(ApplicationEventPublisher eventPublisher, UserSessionService userSessionService, BetSessionService betSessionService) {
         this.betSessionService = betSessionService;
+        this.eventPublisher = eventPublisher;
         this.userSessionService = userSessionService;
-        this.eventPublisher = applicationEventPublisher;
     }
-
-
 
     @Override
     public boolean canHandle(Update update) {
         if (!update.hasCallbackQuery()) return false;
-        return update.getCallbackQuery().getData().equals("menu.bet.create");
+        return update.getCallbackQuery().getData().equals("menu.profile");
     }
 
     @Override
@@ -61,8 +60,6 @@ public class CreateBetCallback implements Command {
 
     @Override
     public String getCommand() {
-        return "menu.bet.create";
+        return "menu.mybets";
     }
-
-
 }

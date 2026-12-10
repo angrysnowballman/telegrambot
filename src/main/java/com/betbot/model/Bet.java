@@ -29,7 +29,6 @@ public class Bet {
     private int amount;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
     private Category category;
 
     @Enumerated(EnumType.STRING)
