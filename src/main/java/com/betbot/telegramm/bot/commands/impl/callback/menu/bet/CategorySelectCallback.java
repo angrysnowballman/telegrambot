@@ -51,13 +51,6 @@ public class CategorySelectCallback implements Command {
         List<Event> events = eventSessionService.getByCategory(selectedCategory);
         List<InlineKeyboardRow> eventsSelects = new ArrayList<>();
 
-//        for(Event event : events){
-//            String key = "category.select." + event.getPrediction();
-//            eventsSelects.add(new InlineKeyboardRow(
-//                    keyboardService.createInlineButton(chatId, key, key)
-//            ));
-//        }
-
         for(Event event : events){
             // Используем ID матча (UUID). Он всегда короткий и уникальный.
             String key = "category.match." + event.getId();
@@ -70,7 +63,7 @@ public class CategorySelectCallback implements Command {
 
         SendMessage sendMessage =  SendMessage.builder()
                 .chatId(chatId)
-                .text("Выберите ставку "  + selectedCategory)
+                .text("Выберите ставку "  + selectedCategory.getDescription())
                 .replyMarkup( new InlineKeyboardMarkup(eventsSelects))
                 .parseMode("HTML")
                 .build();

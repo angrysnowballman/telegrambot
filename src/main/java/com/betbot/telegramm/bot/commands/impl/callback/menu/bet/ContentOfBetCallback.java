@@ -8,6 +8,7 @@ import com.betbot.services.BetSessionService;
 import com.betbot.services.EventSessionService;
 import com.betbot.services.KeyboardService;
 import com.betbot.telegramm.bot.commands.Command;
+import com.betbot.telegramm.bot.util.language.LocalizationService;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
@@ -22,12 +23,14 @@ public class ContentOfBetCallback implements Command {
     private final KeyboardService keyboardService;
     private final ApplicationEventPublisher eventPublisher;
     private final BetSessionService betSessionService;
+    private final LocalizationService localizationService;
 
-    public ContentOfBetCallback(EventSessionService eventSessionService, KeyboardService keyboardService, ApplicationEventPublisher eventPublisher, BetSessionService betSessionService) {
+    public ContentOfBetCallback(EventSessionService eventSessionService, KeyboardService keyboardService, ApplicationEventPublisher eventPublisher, BetSessionService betSessionService, LocalizationService localizationService) {
         this.eventSessionService = eventSessionService;
         this.keyboardService = keyboardService;
         this.eventPublisher = eventPublisher;
         this.betSessionService = betSessionService;
+        this.localizationService = localizationService;
     }
 
     @Override
@@ -51,7 +54,6 @@ public class ContentOfBetCallback implements Command {
 
             Bet bet = this.betSessionService.setPrediction(chatId, prediction);
 
-
             Event event = this.eventSessionService.getById(bet.getIdBet());
 
             String title = event.getTitle() != null ? event.getTitle() : "матч";
@@ -59,27 +61,14 @@ public class ContentOfBetCallback implements Command {
             String homeTeam = teams.length > 0 ? teams[0].trim() : null;
             String awayTeam = teams.length > 1 ? teams[1].trim() : null;
 
-            String predictionIcon = switch (prediction) {
-                case HW -> "🏠" + " " + prediction.getDescription() + ": " + homeTeam;
-                case AW -> "✈️" + " " + prediction.getDescription() + ": " + awayTeam;
-                case DW -> "🤝" + " " + prediction.getDescription();
-                default -> "🎯";
+            String predictionIcon = localizationService.getLocalizedMessage(chatId, getData)
+                    .formatted(homeTeam, awayTeam);
 
-            };
+            String coefficient = "%.2f".formatted(event.getCoefficient());
 
-            // ---- разбираем команды из заголовка матча ----
+            String category = event.getCategory().getDescription();
 
-
-
-            String coefficient = event.getCoefficient() > 0
-                    ? "%.2f".formatted(event.getCoefficient())
-                    : "—";
-            String category = event.getCategory() != null
-//   !!!            ? event.getCategory().name()
-                    ? event.getCategory().getDescription()
-                    : "—";
-
-            // ---- собираем красивое сообщение ----
+            // TODO: перенести в нейронку
             String text = """
                     📋 <b>Карточка матча</b>
                     ━━━━━━━━━━━━━━━━━
@@ -89,15 +78,15 @@ public class ContentOfBetCallback implements Command {
                     
                     🎯 Ваш прогноз: %s
                     
-                    💵 Теперь введите сумму ставки:
+                    💵 Теперь выберите сумму ставки:
                     """.formatted(title, category, coefficient, predictionIcon);
 
             SendMessage sendMessage = SendMessage.builder()
                     .chatId(chatId)
                     .text(text)
+                    .replyMarkup(keyboardService.amountInputMenu(chatId))
                     .parseMode("HTML")
                     .build();
-
 
             eventPublisher.publishEvent(new MessageEvent(this, sendMessage));
 

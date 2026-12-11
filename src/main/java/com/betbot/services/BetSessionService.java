@@ -60,4 +60,12 @@ public class BetSessionService {
         betRepository.save(session);
     }
 
+
+    public void setAmount(Long chatId, int amount) {
+        Bet session = getOrCreateBetSession(chatId);
+        session.setAmount(amount);
+        betRepository.save(session);
+    }
+
+
 }

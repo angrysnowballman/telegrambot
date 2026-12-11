@@ -153,6 +153,32 @@ public class KeyboardService {
         return button;
     }
 
+    public InlineKeyboardMarkup amountInputMenu(Long chatId){
+        List<InlineKeyboardRow> keyboard = new ArrayList<>();
+
+        keyboard.add(new InlineKeyboardRow(
+                createInlineButton(chatId, "amount.input.100", "amount.input.100"),
+                createInlineButton(chatId, "amount.input.200", "amount.input.200"),
+                createInlineButton(chatId, "amount.input.300", "amount.input.300")
+        ));
+
+        keyboard.add(new InlineKeyboardRow(
+                createInlineButton(chatId, "amount.input.1000", "amount.input.1000"),
+                createInlineButton(chatId, "amount.input.2000", "amount.input.2000"),
+                createInlineButton(chatId, "amount.input.5000", "amount.input.5000")
+        ));
+
+        keyboard.add(new InlineKeyboardRow(
+                createInlineButton(chatId, "amount.input.10000", "amount.input.10000"),
+                createInlineButton(chatId, "amount.input.20000", "amount.input.20000"),
+                createInlineButton(chatId, "amount.input.50000", "amount.input.50000")
+        ));
+
+        keyboard.add(new InlineKeyboardRow(createInlineKeyboardRow(chatId, "amount.input.other", "amount.input.other")));
+        keyboard.add(new InlineKeyboardRow(createInlineKeyboardRow(chatId, "button.back", "menu.main")));
+        return new InlineKeyboardMarkup(keyboard);
+    }
+
 
     private @NonNull InlineKeyboardButton createLanguageButton(Long chatId, String textKey, String callbackData, boolean isSelected) {
         String buttonText = localizationService.getLocalizedMessage(chatId, textKey);
