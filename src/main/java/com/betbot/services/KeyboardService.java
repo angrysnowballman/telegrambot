@@ -194,6 +194,23 @@ public class KeyboardService {
         return new InlineKeyboardRow(createInlineButton(chatId, key, callbackData));
     }
 
+    public InlineKeyboardMarkup backBalanceMenu (Long chatId){
+        List<InlineKeyboardRow> keyboard = new ArrayList<>();
+        keyboard.add(new InlineKeyboardRow(createInlineButton(chatId, "button.menu.back", "button.menu.balance")));
+        return new InlineKeyboardMarkup(keyboard);
+    }
+
+    public InlineKeyboardMarkup backBalanceOfPayMenu(Long chatId){
+        List<InlineKeyboardRow> keyboard = new ArrayList<>();
+        keyboard.add(new InlineKeyboardRow(
+                createInlineButton(chatId, "payment.method.stars", "payment.method.stars"),
+                createInlineButton(chatId, "payment.method.crypto", "payment.method.crypto"),
+                createInlineButton(chatId, "payment.method.robokassa", "payment.method.robokassa")
+        ));
+        keyboard.add(new InlineKeyboardRow(createInlineButton(chatId, "button.menu.back", "button.menu.balance")));
+        return new InlineKeyboardMarkup(keyboard);
+    }
+
     //adminMenu
 
 

@@ -2,7 +2,8 @@ package com.betbot.telegramm.bot.model;
 
 public enum UserState {
     WAITING_OTHER_PRICE,
-    IDLE;
+    IDLE,
+    WAITING_BET_PRICE;
 
 
 

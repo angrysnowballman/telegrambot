@@ -7,7 +7,9 @@ import com.betbot.model.enums.Prediction;
 import com.betbot.services.BetSessionService;
 import com.betbot.services.EventSessionService;
 import com.betbot.services.KeyboardService;
+import com.betbot.services.UserSessionService;
 import com.betbot.telegramm.bot.commands.Command;
+import com.betbot.telegramm.bot.model.UserState;
 import com.betbot.telegramm.bot.util.language.LocalizationService;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
@@ -24,13 +26,15 @@ public class ContentOfBetCallback implements Command {
     private final ApplicationEventPublisher eventPublisher;
     private final BetSessionService betSessionService;
     private final LocalizationService localizationService;
+    private final UserSessionService userSessionService;
 
-    public ContentOfBetCallback(EventSessionService eventSessionService, KeyboardService keyboardService, ApplicationEventPublisher eventPublisher, BetSessionService betSessionService, LocalizationService localizationService) {
+    public ContentOfBetCallback(EventSessionService eventSessionService, KeyboardService keyboardService, ApplicationEventPublisher eventPublisher, BetSessionService betSessionService, LocalizationService localizationService, UserSessionService userSessionService) {
         this.eventSessionService = eventSessionService;
         this.keyboardService = keyboardService;
         this.eventPublisher = eventPublisher;
         this.betSessionService = betSessionService;
         this.localizationService = localizationService;
+        this.userSessionService = userSessionService;
     }
 
     @Override
@@ -56,6 +60,8 @@ public class ContentOfBetCallback implements Command {
 
             Event event = this.eventSessionService.getById(bet.getIdBet());
 
+
+
             String title = event.getTitle() != null ? event.getTitle() : "матч";
             String[] teams = title.split("\\s*[-–—]\\s*", 2);
             String homeTeam = teams.length > 0 ? teams[0].trim() : null;
@@ -69,29 +75,22 @@ public class ContentOfBetCallback implements Command {
             String category = event.getCategory().getDescription();
 
             // TODO: перенести в нейронку
-            String text = """
-                    📋 <b>Карточка матча</b>
-                    ━━━━━━━━━━━━━━━━━
-                    🏟 <b>%s</b>
-                    📂 Категория: %s
-                    💰 Коэффициент: <b>%s</b>
-                    
-                    🎯 Ваш прогноз: %s
-                    
-                    💵 Теперь выберите сумму ставки:
-                    """.formatted(title, category, coefficient, predictionIcon);
+            String text = localizationService.getLocalizedMessage(
+                    chatId,
+                    "bet.card.text",
+                    title, category, coefficient, predictionIcon
+            );
 
+            userSessionService.setUserState(chatId, UserState.WAITING_BET_PRICE);
             SendMessage sendMessage = SendMessage.builder()
                     .chatId(chatId)
                     .text(text)
-                    .replyMarkup(keyboardService.amountInputMenu(chatId))
                     .parseMode("HTML")
                     .build();
 
             eventPublisher.publishEvent(new MessageEvent(this, sendMessage));
 
         } catch (IllegalArgumentException e) {
-            // Если в callbackData пришел мусор (например, "category.select.UNKNOWN")
             SendMessage errorMsg = SendMessage.builder()
                     .chatId(chatId)
                     .text("Ошибка: неизвестный исход.")

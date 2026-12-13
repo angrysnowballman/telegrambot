@@ -34,23 +34,35 @@ public class AmountInputCallback implements Command {
 
     @Override
     public boolean canHandle(Update update) {
-        if (!update.hasCallbackQuery()) return false;
-        return update.getCallbackQuery().getData().startsWith("amount.input");
+        if (!update.hasMessage() || !update.getMessage().hasText()) {
+            return false;
+        }
+        Long chatId = update.getMessage().getChatId();
+
+        UserState state = userSessionService.getState(chatId);
+
+        return state != null && state.equals(UserState.WAITING_BET_PRICE);
+
     }
 
     @Override
     public void handle(Update update) {
-        Long chatId = update.getCallbackQuery().getMessage().getChatId();
-        String data = update.getCallbackQuery().getData();
-        Integer messageId = update.getCallbackQuery().getMessage().getMessageId();
+        Long chatId = update.getMessage().getChatId();
+        String data = update.getMessage().getText();
+        Integer messageId = update.getMessage().getMessageId();
 
-        if("amount.input.other".equals(data)){
-            handleOtherAmount(chatId, messageId);
-        }else{
-            int amount = Integer.parseInt(data.substring(14));
-            betSessionService.setAmount(chatId, amount);
-            handleAmountSelection(chatId, messageId, amount){};
+        if(data.equals("/start")){
+            userSessionService.setUserState(chatId, UserState.IDLE);
+            return;
         }
+//
+//        if("amount.input.other".equals(data)){
+//            handleOtherAmount(chatId, messageId);
+//        }else{
+            int amount = Integer.parseInt(data);
+            betSessionService.setAmount(chatId, amount);
+            handleAmountSelection(chatId, messageId, amount);
+//        }
     }
 
     private void handleOtherAmount(Long chatid, Integer messageId){
