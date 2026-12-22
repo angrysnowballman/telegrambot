@@ -15,7 +15,7 @@ public interface BetRepository extends JpaRepository<Bet, Long> {
 
     List<Bet> getAllBetsByChatId(Long chatId);// активные
 
-    Optional<Bet> findByChatIdAndAmount(Long chatId, int amount);
+    Optional<Bet> findByChatIdAndConfirmed(Long chatId, Boolean confirmed);
 
 
 }

@@ -1,7 +1,9 @@
 package com.betbot.telegramm.bot.commands.impl.callback.menu.bet;
 
 import com.betbot.events.MessageEvent;
+import com.betbot.events.MessageTrackerService;
 import com.betbot.services.KeyboardService;
+import com.betbot.services.UserSessionService;
 import com.betbot.telegramm.bot.commands.Command;
 import com.betbot.telegramm.bot.util.language.LocalizationService;
 import org.springframework.context.ApplicationEventPublisher;
@@ -15,11 +17,13 @@ public class AllCategoryCallback implements Command {
     private ApplicationEventPublisher eventPublisher;
     private LocalizationService localizationService;
     private KeyboardService keyboardService;
+    private MessageTrackerService messageTrackerService;
 
-    public AllCategoryCallback(ApplicationEventPublisher eventPublisher, LocalizationService localizationService, KeyboardService keyboardService) {
+    public AllCategoryCallback(ApplicationEventPublisher eventPublisher, LocalizationService localizationService, KeyboardService keyboardService, MessageTrackerService messageTrackerService) {
         this.eventPublisher = eventPublisher;
         this.localizationService = localizationService;
         this.keyboardService = keyboardService;
+        this.messageTrackerService = messageTrackerService;
     }
 
     @Override
@@ -36,9 +40,11 @@ public class AllCategoryCallback implements Command {
         Integer messageId = update.getCallbackQuery().getMessage().getMessageId();
         String message = localizationService.getLocalizedMessage(chatId, "menu.category.select");
 
+        Integer lastMessageId = messageTrackerService.getLastMessageId(chatId);
+
         EditMessageText editMessageText = EditMessageText.builder()
                 .chatId(chatId)
-                .messageId(messageId)
+                .messageId(lastMessageId)
                 .text(message)
                 .replyMarkup(keyboardService.categoryMenu(chatId))
                 .parseMode("HTML")

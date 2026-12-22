@@ -1,6 +1,7 @@
 package com.betbot.telegramm.bot.commands.impl.callback.menu.bet;
 
 import com.betbot.events.MessageEvent;
+import com.betbot.events.MessageTrackerService;
 import com.betbot.model.Bet;
 import com.betbot.model.Event;
 import com.betbot.model.enums.Prediction;
@@ -14,6 +15,7 @@ import com.betbot.telegramm.bot.util.language.LocalizationService;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
+import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageText;
 import org.telegram.telegrambots.meta.api.objects.Update;
 
 import java.util.Locale;
@@ -27,14 +29,16 @@ public class ContentOfBetCallback implements Command {
     private final BetSessionService betSessionService;
     private final LocalizationService localizationService;
     private final UserSessionService userSessionService;
+    private final MessageTrackerService messageTrackerService;
 
-    public ContentOfBetCallback(EventSessionService eventSessionService, KeyboardService keyboardService, ApplicationEventPublisher eventPublisher, BetSessionService betSessionService, LocalizationService localizationService, UserSessionService userSessionService) {
+    public ContentOfBetCallback(EventSessionService eventSessionService, KeyboardService keyboardService, ApplicationEventPublisher eventPublisher, BetSessionService betSessionService, LocalizationService localizationService, UserSessionService userSessionService, MessageTrackerService messageTrackerService) {
         this.eventSessionService = eventSessionService;
         this.keyboardService = keyboardService;
         this.eventPublisher = eventPublisher;
         this.betSessionService = betSessionService;
         this.localizationService = localizationService;
         this.userSessionService = userSessionService;
+        this.messageTrackerService = messageTrackerService;
     }
 
     @Override
@@ -47,6 +51,7 @@ public class ContentOfBetCallback implements Command {
     public void handle(Update update) {
 
         Long chatId = update.getCallbackQuery().getMessage().getChatId();
+        Integer messageId = update.getCallbackQuery().getMessage().getMessageId();
         String getData = update.getCallbackQuery().getData();
         try {
 
@@ -82,13 +87,18 @@ public class ContentOfBetCallback implements Command {
             );
 
             userSessionService.setUserState(chatId, UserState.WAITING_BET_PRICE);
-            SendMessage sendMessage = SendMessage.builder()
+
+            Integer lastMessageId = messageTrackerService.getLastMessageId(chatId);
+
+            EditMessageText sendMessage =  EditMessageText.builder()
                     .chatId(chatId)
+                    .messageId(lastMessageId)
                     .text(text)
                     .parseMode("HTML")
                     .build();
 
             eventPublisher.publishEvent(new MessageEvent(this, sendMessage));
+
 
         } catch (IllegalArgumentException e) {
             SendMessage errorMsg = SendMessage.builder()

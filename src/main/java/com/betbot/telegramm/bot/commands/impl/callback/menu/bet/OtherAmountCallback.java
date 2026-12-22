@@ -1,6 +1,7 @@
 package com.betbot.telegramm.bot.commands.impl.callback.menu.bet;
 
 import com.betbot.events.MessageEvent;
+import com.betbot.events.MessageTrackerService;
 import com.betbot.services.BetSessionService;
 import com.betbot.services.KeyboardService;
 import com.betbot.services.UserSessionService;
@@ -11,6 +12,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
+import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageText;
 import org.telegram.telegrambots.meta.api.objects.Update;
 
 @Component
@@ -20,13 +22,15 @@ public class OtherAmountCallback implements Command {
     private final BetSessionService betSessionService;
     private final LocalizationService localizationService;
     private final UserSessionService userSessionService;
+    private final MessageTrackerService messageTrackerService;
 
-    public OtherAmountCallback(KeyboardService keyboardService, ApplicationEventPublisher eventPublisher, BetSessionService betSessionService, LocalizationService localizationService, UserSessionService userSessionService) {
+    public OtherAmountCallback(KeyboardService keyboardService, ApplicationEventPublisher eventPublisher, BetSessionService betSessionService, LocalizationService localizationService, UserSessionService userSessionService, MessageTrackerService messageTrackerService) {
         this.keyboardService = keyboardService;
         this.eventPublisher = eventPublisher;
         this.betSessionService = betSessionService;
         this.localizationService = localizationService;
         this.userSessionService = userSessionService;
+        this.messageTrackerService = messageTrackerService;
     }
 
 
@@ -46,12 +50,16 @@ public class OtherAmountCallback implements Command {
     @Override
     public void handle(Update update) {
         long chatId = update.getMessage().getChatId();
+        Integer messageId = update.getMessage().getMessageId();
         String text = update.getMessage().getText().trim();
 
         if(text.equals("/start")){
             userSessionService.setUserState(chatId, UserState.IDLE);
             return;
         }
+
+        Integer lastMessageId = messageTrackerService.getLastMessageId(chatId);
+
 
         try {
             int amount = Integer.parseInt(text);
@@ -63,25 +71,28 @@ public class OtherAmountCallback implements Command {
             processCustomAmount(chatId, amount);
         }catch (NumberFormatException e){
             String error = localizationService.getLocalizedMessage(chatId, "error.validate.amount");
-            SendMessage message = SendMessage.builder()
+
+            EditMessageText sendMessage =  EditMessageText.builder()
                     .chatId(chatId)
+                    .messageId(lastMessageId)
                     .text(error)
                     .parseMode("HTML")
                     .build();
-            eventPublisher.publishEvent(new MessageEvent(this, message));
+            eventPublisher.publishEvent(new MessageEvent(this, sendMessage));
         }
     }
 
-    private void processCustomAmount(Long chatId, int amount){
+    private void processCustomAmount(Long chatId, int lastMessageId){
         userSessionService.setUserState(chatId, UserState.IDLE);
         String success = localizationService.getLocalizedMessage(chatId, "amount.select.method");
 
-        SendMessage message = SendMessage.builder()
+        EditMessageText sendMessage =  EditMessageText.builder()
                 .chatId(chatId)
+                .messageId(lastMessageId)
                 .text(success)
                 .parseMode("HTML")
                 .build();
-        eventPublisher.publishEvent(new MessageEvent(this, message));
+        eventPublisher.publishEvent(new MessageEvent(this, sendMessage));
     }
 
     @Override

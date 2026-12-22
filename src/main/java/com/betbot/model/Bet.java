@@ -38,6 +38,8 @@ public class Bet {
 
     private boolean isFinished;
 
+    private Boolean confirmed;
+
     @CreationTimestamp
     @Column(updatable = false)
     private LocalDateTime createAt;

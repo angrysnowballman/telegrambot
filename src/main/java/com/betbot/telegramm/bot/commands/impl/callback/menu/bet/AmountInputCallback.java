@@ -1,6 +1,9 @@
 package com.betbot.telegramm.bot.commands.impl.callback.menu.bet;
 
 import com.betbot.events.MessageEvent;
+import com.betbot.events.MessageTrackerService;
+import com.betbot.model.Bet;
+import com.betbot.model.Event;
 import com.betbot.services.BetSessionService;
 import com.betbot.services.EventSessionService;
 import com.betbot.services.KeyboardService;
@@ -10,9 +13,9 @@ import com.betbot.telegramm.bot.model.UserState;
 import com.betbot.telegramm.bot.util.language.LocalizationService;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageText;
 import org.telegram.telegrambots.meta.api.objects.Update;
-import org.telegram.telegrambots.meta.api.objects.message.Message;
 
 
 @Service
@@ -22,13 +25,18 @@ public class AmountInputCallback implements Command {
     private final BetSessionService betSessionService;
     private final LocalizationService localizationService;
     private final UserSessionService userSessionService;
+    private final EventSessionService eventSessionService;
+    private final MessageTrackerService messageTrackerService;
 
-    public AmountInputCallback( KeyboardService keyboardService, ApplicationEventPublisher eventPublisher, BetSessionService betSessionService, LocalizationService localizationService, UserSessionService userSessionService) {
+
+    public AmountInputCallback(KeyboardService keyboardService, ApplicationEventPublisher eventPublisher, BetSessionService betSessionService, LocalizationService localizationService, UserSessionService userSessionService, EventSessionService eventSessionService, MessageTrackerService messageTrackerService) {
         this.keyboardService = keyboardService;
         this.eventPublisher = eventPublisher;
         this.betSessionService = betSessionService;
         this.localizationService = localizationService;
         this.userSessionService = userSessionService;
+        this.eventSessionService = eventSessionService;
+        this.messageTrackerService = messageTrackerService;
     }
 
 
@@ -51,48 +59,47 @@ public class AmountInputCallback implements Command {
         String data = update.getMessage().getText();
         Integer messageId = update.getMessage().getMessageId();
 
-        if(data.equals("/start")){
+        if (data.equals("/start")) {
             userSessionService.setUserState(chatId, UserState.IDLE);
             return;
         }
-//
-//        if("amount.input.other".equals(data)){
-//            handleOtherAmount(chatId, messageId);
-//        }else{
-            int amount = Integer.parseInt(data);
-            betSessionService.setAmount(chatId, amount);
-            handleAmountSelection(chatId, messageId, amount);
-//        }
-    }
 
-    private void handleOtherAmount(Long chatid, Integer messageId){
-        String text = localizationService.getLocalizedMessage(chatid, "amount.input.custom" );
-        EditMessageText message =  EditMessageText.builder()
-                .chatId(chatid)
-                .messageId(messageId)
+
+        int amount = Integer.parseInt(data);
+        Bet bet = betSessionService.setAmount(chatId, amount);
+        Event event = eventSessionService.getById(bet.getIdBet());
+        String title = event.getTitle() != null ? event.getTitle() : "матч";
+        String[] teams = title.split("\\s*[-–—]\\s*", 2);
+        String homeTeam = teams.length > 0 ? teams[0].trim() : "";
+        String awayTeam = teams.length > 1 ? teams[1].trim() : "";
+
+        String category = localizationService.getLocalizedMessage(chatId, event.getCategory().getTextKey());
+
+        // Локализация прогноза (с подстановкой команд)
+        String prediction = localizationService.getLocalizedMessage(
+                chatId,
+                "category.select." + bet.getPrediction().name()
+        ).formatted(homeTeam, awayTeam);
+        String text = String.format(
+                localizationService.getLocalizedMessage(chatId, "amount.input.select"),
+                category,      // 🏆 Спорт
+                title,         // 🏟 Матч
+                prediction,    // 🎯 Прогноз
+                amount         // 💵 Сумма ставки
+        );
+
+        Integer lastMessageId = messageTrackerService.getLastMessageId(chatId);
+
+        EditMessageText message = EditMessageText.builder()
+                .chatId(chatId)
+                .messageId(lastMessageId)
                 .text(text)
-                .replyMarkup(keyboardService.amountInputMenu(chatid))
+                .replyMarkup(keyboardService.amountAcceptBet(chatId))
                 .parseMode("HTML")
                 .build();
 
-        userSessionService.setUserState(chatid, UserState.WAITING_OTHER_PRICE);
         eventPublisher.publishEvent(new MessageEvent(this, message));
     }
-
-    private void handleAmountSelection(Long chatid, Integer messageId, int amount){
-        String text = localizationService.getLocalizedMessage(chatid, "amount.input.select" );
-        EditMessageText message =  EditMessageText.builder()
-                .chatId(chatid)
-                .messageId(messageId)
-                .text(text)
-                .replyMarkup(keyboardService.amountInputMenu(chatid))
-                .parseMode("HTML")
-                .build();
-
-        eventPublisher.publishEvent(new MessageEvent(this, message));
-    }
-
-
 
     @Override
     public String getCommand() {

@@ -1,14 +1,17 @@
 package com.betbot.telegramm.bot.commands.impl.callback.menu.bet;
 
 import com.betbot.events.MessageEvent;
+import com.betbot.events.MessageTrackerService;
 import com.betbot.model.enums.Prediction;
 import com.betbot.services.BetSessionService;
 import com.betbot.services.EventSessionService;
 import com.betbot.services.KeyboardService;
+import com.betbot.services.UserSessionService;
 import com.betbot.telegramm.bot.commands.Command;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
+import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageText;
 import org.telegram.telegrambots.meta.api.objects.Update;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardRow;
@@ -22,12 +25,16 @@ public class EventsSelectCallback implements Command {
     private final KeyboardService keyboardService;
     private final ApplicationEventPublisher eventPublisher;
     private final BetSessionService betSessionService;
+    private final UserSessionService userSessionService;
+    private final MessageTrackerService messageTrackerService;
 
-    public EventsSelectCallback(EventSessionService eventSessionService, KeyboardService keyboardService, ApplicationEventPublisher eventPublisher, BetSessionService betSessionService) {
+    public EventsSelectCallback(EventSessionService eventSessionService, KeyboardService keyboardService, ApplicationEventPublisher eventPublisher, BetSessionService betSessionService, UserSessionService userSessionService, MessageTrackerService messageTrackerService) {
         this.eventSessionService = eventSessionService;
         this.keyboardService = keyboardService;
         this.eventPublisher = eventPublisher;
         this.betSessionService = betSessionService;
+        this.userSessionService = userSessionService;
+        this.messageTrackerService = messageTrackerService;
     }
 
     @Override
@@ -54,8 +61,11 @@ public class EventsSelectCallback implements Command {
             ));
         }
 
-        SendMessage sendMessage =  SendMessage.builder()
+        Integer lastMessageId = messageTrackerService.getLastMessageId(chatId);
+
+        EditMessageText sendMessage =  EditMessageText.builder()
                 .chatId(chatId)
+                .messageId(lastMessageId)
                 .text("Выберите варинат исхода ")
                 .replyMarkup( new InlineKeyboardMarkup(eventsSelects))
                 .parseMode("HTML")

@@ -211,6 +211,37 @@ public class KeyboardService {
         return new InlineKeyboardMarkup(keyboard);
     }
 
+    public InlineKeyboardMarkup amountAcceptBet(Long chatId){
+        List<InlineKeyboardRow> keyboard = new ArrayList<>();
+        keyboard.add(new InlineKeyboardRow(
+                createInlineButton(chatId, "button.confirm.yes", "button.confirm.yes"),
+                createInlineButton(chatId, "button.confirm.no", "button.confirm.no")
+        ));
+        return new InlineKeyboardMarkup(keyboard);
+    }
+
+    public InlineKeyboardMarkup confirmBetMenu(Long chatId) {
+        List<InlineKeyboardRow> keyboard = new ArrayList<>();
+
+        keyboard.add(new InlineKeyboardRow(
+                createInlineButton(chatId, "button.confirm.yes", "bet.accept"),
+                createInlineButton(chatId, "button.confirm.no", "bet.cancel")
+        ));
+
+        return new InlineKeyboardMarkup(keyboard);
+    }
+
+
+    public InlineKeyboardMarkup containMenu(Long chatId) {
+        List<InlineKeyboardRow> keyboard = new ArrayList<>();
+
+        keyboard.add(new InlineKeyboardRow(
+                createInlineButton(chatId, "button.confirm.yes", "bet.accept"),
+                createInlineButton(chatId, "button.confirm.no", "bet.cancel")
+        ));
+
+        return new InlineKeyboardMarkup(keyboard);
+    }
     //adminMenu
 
 

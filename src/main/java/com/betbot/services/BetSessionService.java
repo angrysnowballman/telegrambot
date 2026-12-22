@@ -20,7 +20,7 @@ public class BetSessionService {
     }
 
     private Bet getOrCreateBetSession(Long chatId){
-        Optional<Bet> contestSession = betRepository.findByChatIdAndAmount(chatId, 0);
+        Optional<Bet> contestSession = betRepository.findByChatIdAndConfirmed(chatId, null);
         return contestSession.orElseGet(() -> {
             Bet newBet = new Bet();
             newBet.setChatId(chatId);
@@ -61,10 +61,16 @@ public class BetSessionService {
     }
 
 
-    public void setAmount(Long chatId, int amount) {
+    public Bet setAmount(Long chatId, int amount) {
         Bet session = getOrCreateBetSession(chatId);
         session.setAmount(amount);
-        betRepository.save(session);
+        return  betRepository.save(session);
+    }
+
+    public Bet setConfirmed(Long chatId) {
+        Bet session = getOrCreateBetSession(chatId);
+        session.setConfirmed(true);
+        return  betRepository.save(session);
     }
 
 

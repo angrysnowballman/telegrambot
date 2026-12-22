@@ -30,4 +30,8 @@ public class MessageTrackerService {
             eventPublisher.publishEvent(new MessageEvent(this, deleteMessage));
         }
     }
+
+    public Integer getLastMessageId(Long chatId) {
+        return lastBotMessages.get(chatId);
+    }
 }

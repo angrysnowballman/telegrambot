@@ -69,6 +69,7 @@ public class StartCommand implements Command {
                     .parseMode("HTML")
                     .build();
             eventPublisher.publishEvent(new MessageEvent(this, message));
+//            this.userSessionService.setLastMessageId(chatId, update.getMessage().getMessageId());
         }
     }
 
