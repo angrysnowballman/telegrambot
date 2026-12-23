@@ -47,8 +47,6 @@ public class CreateBetCallback implements Command {
                 .parseMode("HTML")
                 .build();
 
-
-
         eventPublisher.publishEvent(new MessageEvent(this, sendMessage));
     }
 

@@ -63,8 +63,12 @@ public class CategorySelectCallback implements Command {
             eventsSelects.add(new InlineKeyboardRow(
                     keyboardService.createInlineButtonNotLocalazed(chatId, event.getTitle(), key)
             ));
-        }
 
+
+        }
+        eventsSelects.add(new InlineKeyboardRow(
+                keyboardService.createInlineButton(chatId, "button.back", "menu.bet.create")
+        ));
         this.betSessionService.setCategory(chatId, selectedCategory);
 
         Integer lastMessageId = messageTrackerService.getLastMessageId(chatId);

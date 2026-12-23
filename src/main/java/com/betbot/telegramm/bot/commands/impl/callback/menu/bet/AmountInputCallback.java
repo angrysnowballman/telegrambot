@@ -39,7 +39,6 @@ public class AmountInputCallback implements Command {
         this.messageTrackerService = messageTrackerService;
     }
 
-
     @Override
     public boolean canHandle(Update update) {
         if (!update.hasMessage() || !update.getMessage().hasText()) {
@@ -50,7 +49,6 @@ public class AmountInputCallback implements Command {
         UserState state = userSessionService.getState(chatId);
 
         return state != null && state.equals(UserState.WAITING_BET_PRICE);
-
     }
 
     @Override

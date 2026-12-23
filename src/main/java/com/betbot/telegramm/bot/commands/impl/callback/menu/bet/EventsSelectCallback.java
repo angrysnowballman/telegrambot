@@ -53,21 +53,18 @@ public class EventsSelectCallback implements Command {
         betSessionService.setEventId(chatId, matchId);
 
         List<Prediction> predictions= List.of(Prediction.values());
-        List<InlineKeyboardRow> eventsSelects = new ArrayList<>();
-             for(Prediction predict : predictions){
-            String key = "category.select." + predict.name();
-            eventsSelects.add(new InlineKeyboardRow(
-                    keyboardService.createInlineButtonNotLocalazed(chatId, predict.getDescription(), key)
-            ));
-        }
+
 
         Integer lastMessageId = messageTrackerService.getLastMessageId(chatId);
+
+
+
 
         EditMessageText sendMessage =  EditMessageText.builder()
                 .chatId(chatId)
                 .messageId(lastMessageId)
                 .text("Выберите варинат исхода ")
-                .replyMarkup( new InlineKeyboardMarkup(eventsSelects))
+                .replyMarkup(keyboardService.eventSelectMenu(chatId, predictions))
                 .parseMode("HTML")
                 .build();
         eventPublisher.publishEvent(new MessageEvent(this, sendMessage));

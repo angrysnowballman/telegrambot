@@ -1,6 +1,7 @@
 package com.betbot.services;
 
 import com.betbot.model.enums.Category;
+import com.betbot.model.enums.Prediction;
 import com.betbot.telegramm.bot.config.AdminProperties;
 import com.betbot.telegramm.bot.util.language.LocalizationService;
 import org.jspecify.annotations.NonNull;
@@ -150,6 +151,7 @@ public class KeyboardService {
 
         InlineKeyboardButton button = new InlineKeyboardButton(buttonText);
         button.setCallbackData(callbackData);
+
         return button;
     }
 
@@ -186,6 +188,8 @@ public class KeyboardService {
 
         InlineKeyboardButton button = new InlineKeyboardButton(isSelected ? current + buttonText : buttonText);
         button.setCallbackData(callbackData);
+
+
         return button;
     }
 
@@ -216,7 +220,12 @@ public class KeyboardService {
         keyboard.add(new InlineKeyboardRow(
                 createInlineButton(chatId, "button.confirm.yes", "button.confirm.yes"),
                 createInlineButton(chatId, "button.confirm.no", "button.confirm.no")
+
         ));
+        keyboard.add(new InlineKeyboardRow(
+                createInlineButton(chatId, "button.back", "menu.main")
+        ));
+
         return new InlineKeyboardMarkup(keyboard);
     }
 
@@ -242,6 +251,20 @@ public class KeyboardService {
 
         return new InlineKeyboardMarkup(keyboard);
     }
+
+    public InlineKeyboardMarkup eventSelectMenu(Long chatId, List<Prediction> predictions){
+        List<InlineKeyboardRow> eventsSelects = new ArrayList<>();
+        for(Prediction predict : predictions){
+            String key = "category.select." + predict.name();
+            eventsSelects.add(new InlineKeyboardRow(
+                    createInlineButtonNotLocalazed(chatId, predict.getDescription(), key)
+            ));
+        }
+        eventsSelects.add(new InlineKeyboardRow(
+                createInlineButton(chatId, "button.back", "category.back")
+        ));
+        return new InlineKeyboardMarkup(eventsSelects);
+    };
     //adminMenu
 
 
