@@ -1,4 +1,4 @@
-package com.betbot.telegramm.bot.commands.impl.callback.menu.bet;
+package com.betbot.telegramm.bot.commands.impl.callback.bet;
 
 import com.betbot.events.MessageEvent;
 import com.betbot.events.MessageTrackerService;
@@ -10,17 +10,13 @@ import com.betbot.services.UserSessionService;
 import com.betbot.telegramm.bot.commands.Command;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
-import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageText;
 import org.telegram.telegrambots.meta.api.objects.Update;
-import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
-import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardRow;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Component
-public class EventsSelectCallback implements Command {
+public class PredictionCallback implements Command {
     private final EventSessionService eventSessionService;
     private final KeyboardService keyboardService;
     private final ApplicationEventPublisher eventPublisher;
@@ -28,7 +24,7 @@ public class EventsSelectCallback implements Command {
     private final UserSessionService userSessionService;
     private final MessageTrackerService messageTrackerService;
 
-    public EventsSelectCallback(EventSessionService eventSessionService, KeyboardService keyboardService, ApplicationEventPublisher eventPublisher, BetSessionService betSessionService, UserSessionService userSessionService, MessageTrackerService messageTrackerService) {
+    public PredictionCallback(EventSessionService eventSessionService, KeyboardService keyboardService, ApplicationEventPublisher eventPublisher, BetSessionService betSessionService, UserSessionService userSessionService, MessageTrackerService messageTrackerService) {
         this.eventSessionService = eventSessionService;
         this.keyboardService = keyboardService;
         this.eventPublisher = eventPublisher;
@@ -54,11 +50,7 @@ public class EventsSelectCallback implements Command {
 
         List<Prediction> predictions= List.of(Prediction.values());
 
-
         Integer lastMessageId = messageTrackerService.getLastMessageId(chatId);
-
-
-
 
         EditMessageText sendMessage =  EditMessageText.builder()
                 .chatId(chatId)

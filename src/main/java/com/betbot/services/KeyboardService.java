@@ -1,5 +1,6 @@
 package com.betbot.services;
 
+import com.betbot.model.Event;
 import com.betbot.model.enums.Category;
 import com.betbot.model.enums.Prediction;
 import com.betbot.telegramm.bot.config.AdminProperties;
@@ -123,7 +124,7 @@ public class KeyboardService {
         }
 
         keyboard.add(createInlineKeyboardRow(chatId, "menu.category.all", "menu.category.all"));
-        keyboard.add(createInlineKeyboardRow(chatId, "button.back", "menu.main"));
+        keyboard.add(createInlineKeyboardRow(chatId, "button.back", "menu.back"));
 
         return new InlineKeyboardMarkup(keyboard);
     }
@@ -261,7 +262,25 @@ public class KeyboardService {
             ));
         }
         eventsSelects.add(new InlineKeyboardRow(
-                createInlineButton(chatId, "button.back", "category.back")
+                createInlineButton(chatId, "button.back", "match.back")
+        ));
+        return new InlineKeyboardMarkup(eventsSelects);
+    };
+
+    public InlineKeyboardMarkup matchSelect(Long chatId, List<Event> events){
+        List<InlineKeyboardRow> eventsSelects = new ArrayList<>();
+
+        for(Event event : events){
+            // Используем ID матча (UUID). Он всегда короткий и уникальный.
+            String key = "category.match." + event.getId();
+            eventsSelects.add(new InlineKeyboardRow(
+                    createInlineButtonNotLocalazed(chatId, event.getTitle(), key)
+            ));
+
+
+        }
+        eventsSelects.add(new InlineKeyboardRow(
+                createInlineButton(chatId, "button.back", "menu.bet.create")
         ));
         return new InlineKeyboardMarkup(eventsSelects);
     };

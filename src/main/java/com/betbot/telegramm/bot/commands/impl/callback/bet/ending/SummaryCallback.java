@@ -1,7 +1,8 @@
-package com.betbot.telegramm.bot.commands.impl.callback.menu.bet;
+package com.betbot.telegramm.bot.commands.impl.callback.bet.ending;
 
 import com.betbot.events.MessageEvent;
 import com.betbot.events.MessageTrackerService;
+import com.betbot.events.UpdateEvent;
 import com.betbot.model.Bet;
 import com.betbot.model.Event;
 import com.betbot.services.BetSessionService;
@@ -13,13 +14,12 @@ import com.betbot.telegramm.bot.model.UserState;
 import com.betbot.telegramm.bot.util.language.LocalizationService;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
-import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageText;
 import org.telegram.telegrambots.meta.api.objects.Update;
 
 
 @Service
-public class AmountInputCallback implements Command {
+public class SummaryCallback implements Command {
     private final KeyboardService keyboardService;
     private final ApplicationEventPublisher eventPublisher;
     private final BetSessionService betSessionService;
@@ -29,7 +29,7 @@ public class AmountInputCallback implements Command {
     private final MessageTrackerService messageTrackerService;
 
 
-    public AmountInputCallback(KeyboardService keyboardService, ApplicationEventPublisher eventPublisher, BetSessionService betSessionService, LocalizationService localizationService, UserSessionService userSessionService, EventSessionService eventSessionService, MessageTrackerService messageTrackerService) {
+    public SummaryCallback(KeyboardService keyboardService, ApplicationEventPublisher eventPublisher, BetSessionService betSessionService, LocalizationService localizationService, UserSessionService userSessionService, EventSessionService eventSessionService, MessageTrackerService messageTrackerService) {
         this.keyboardService = keyboardService;
         this.eventPublisher = eventPublisher;
         this.betSessionService = betSessionService;
@@ -59,13 +59,14 @@ public class AmountInputCallback implements Command {
 
         if (data.equals("/start")) {
             userSessionService.setUserState(chatId, UserState.IDLE);
+            eventPublisher.publishEvent(new UpdateEvent(this, update));
             return;
         }
 
 
         int amount = Integer.parseInt(data);
         Bet bet = betSessionService.setAmount(chatId, amount);
-        Event event = eventSessionService.getById(bet.getIdBet());
+        Event event = eventSessionService.getById(bet.getEventId());
         String title = event.getTitle() != null ? event.getTitle() : "матч";
         String[] teams = title.split("\\s*[-–—]\\s*", 2);
         String homeTeam = teams.length > 0 ? teams[0].trim() : "";

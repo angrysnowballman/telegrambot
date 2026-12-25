@@ -1,4 +1,4 @@
-package com.betbot.telegramm.bot.commands.impl.callback.menu.bet;
+package com.betbot.telegramm.bot.commands.impl.callback.menu;
 
 import com.betbot.events.MessageEvent;
 import com.betbot.services.KeyboardService;
@@ -6,7 +6,6 @@ import com.betbot.telegramm.bot.commands.Command;
 import lombok.Getter;
 import org.springframework.context.ApplicationEventPublisher;
 import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageReplyMarkup;
-import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageText;
 import org.telegram.telegrambots.meta.api.objects.Update;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
 

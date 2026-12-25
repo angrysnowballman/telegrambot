@@ -1,4 +1,4 @@
-package com.betbot.telegramm.bot.commands.impl.callback.menu.bet;
+package com.betbot.telegramm.bot.commands.impl.callback.bet.ending;
 
 import com.betbot.events.MessageEvent;
 import com.betbot.events.MessageTrackerService;
@@ -18,11 +18,8 @@ import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageText;
 import org.telegram.telegrambots.meta.api.objects.Update;
 
-import java.util.Locale;
-import java.util.UUID;
-
 @Component
-public class ContentOfBetCallback implements Command {
+public class AmountInputCallback implements Command {
     private final EventSessionService eventSessionService;
     private final KeyboardService keyboardService;
     private final ApplicationEventPublisher eventPublisher;
@@ -31,7 +28,7 @@ public class ContentOfBetCallback implements Command {
     private final UserSessionService userSessionService;
     private final MessageTrackerService messageTrackerService;
 
-    public ContentOfBetCallback(EventSessionService eventSessionService, KeyboardService keyboardService, ApplicationEventPublisher eventPublisher, BetSessionService betSessionService, LocalizationService localizationService, UserSessionService userSessionService, MessageTrackerService messageTrackerService) {
+    public AmountInputCallback(EventSessionService eventSessionService, KeyboardService keyboardService, ApplicationEventPublisher eventPublisher, BetSessionService betSessionService, LocalizationService localizationService, UserSessionService userSessionService, MessageTrackerService messageTrackerService) {
         this.eventSessionService = eventSessionService;
         this.keyboardService = keyboardService;
         this.eventPublisher = eventPublisher;
@@ -63,7 +60,7 @@ public class ContentOfBetCallback implements Command {
 
             Bet bet = this.betSessionService.setPrediction(chatId, prediction);
 
-            Event event = this.eventSessionService.getById(bet.getIdBet());
+            Event event = this.eventSessionService.getById(bet.getEventId());
 
 
 

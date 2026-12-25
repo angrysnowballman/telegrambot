@@ -56,7 +56,7 @@ public class BetSessionService {
 
     public void setEventId(Long chatId, String eventId) {
         Bet session = getOrCreateBetSession(chatId);
-        session.setIdBet(UUID.fromString(eventId));
+        session.setEventId(UUID.fromString(eventId));
         betRepository.save(session);
     }
 
@@ -71,6 +71,10 @@ public class BetSessionService {
         Bet session = getOrCreateBetSession(chatId);
         session.setConfirmed(true);
         return  betRepository.save(session);
+    }
+
+    public Category getCategory(Long chatId) {
+        return getOrCreateBetSession(chatId).getCategory();
     }
 
 

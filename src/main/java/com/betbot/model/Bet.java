@@ -20,7 +20,7 @@ public class Bet {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    private UUID idBet;
+    private UUID eventId;
 
     private Long chatId;
 

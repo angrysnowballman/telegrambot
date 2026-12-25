@@ -1,4 +1,4 @@
-package com.betbot.telegramm.bot.commands.impl.callback.menu.bet;
+package com.betbot.telegramm.bot.commands.impl.callback.bet.ending;
 
 import com.betbot.telegramm.bot.commands.Command;
 import com.betbot.telegramm.bot.util.language.LocalizationService;
@@ -6,11 +6,11 @@ import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.objects.Update;
 
 @Component
-public class BetCancelCallback implements Command {
+public class CancelCallback implements Command {
 
     private final LocalizationService localizationService;
 
-    public BetCancelCallback(LocalizationService localizationService) {
+    public CancelCallback(LocalizationService localizationService) {
         this.localizationService = localizationService;
     }
 
@@ -23,8 +23,7 @@ public class BetCancelCallback implements Command {
     public void handle(Update update) {
         Long chatId = update.getCallbackQuery().getMessage().getChatId();
         Integer messageId = update.getCallbackQuery().getMessage().getMessageId();
-//
-//        if(update.contain)
+
 
         String text = localizationService.getLocalizedMessage(chatId, "bet.cancel");
     }
